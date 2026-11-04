@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { track } from "./analytics";
 import {
   Sparkles,
@@ -46,6 +46,7 @@ import { EditorDialogs } from "./components/EditorDialogs";
 import { EditorMenu } from "./components/EditorMenu";
 export default function App() {
   const editor = useEditor();
+  const draggedPart = useRef<string | null>(null);
   const [draggingFile, setDraggingFile] = useState(false);
   const {
     history,
@@ -366,8 +367,44 @@ export default function App() {
         </span>
       </div>
       <main className="workspace">
-        <PartsLibrary editor={editor} />
-        <section className="canvas-panel" aria-label="Build area">
+        <PartsLibrary
+          editor={editor}
+          onPartDrag={(id) => {
+            draggedPart.current = id;
+          }}
+        />
+        <section
+          className="canvas-panel"
+          aria-label="Build area"
+          onDragOver={(event) => {
+            if (
+              draggedPart.current &&
+              event.dataTransfer.types.includes(
+                "application/x-brickbuilder-part",
+              )
+            ) {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "copy";
+            }
+          }}
+          onDrop={(event) => {
+            const id = draggedPart.current;
+            if (
+              !id ||
+              event.dataTransfer.getData("application/x-brickbuilder-part") !==
+                id
+            )
+              return;
+            event.preventDefault();
+            event.stopPropagation();
+            draggedPart.current = null;
+            const point = { clientX: event.clientX, clientY: event.clientY };
+            void pickPart(id, (brick) =>
+              viewport.current?.dropPart(brick, point),
+            );
+            track("palette_part_dropped", { part_id: id });
+          }}
+        >
           <Viewport
             ref={viewport}
             bricks={project.bricks}
@@ -381,6 +418,8 @@ export default function App() {
             collision={collision}
             grid={grid}
             step={step}
+            onPickUp={editor.pickUp}
+            onCancelPlacement={editor.cancelPlacement}
             onSelect={select}
             onPlace={place}
             onError={announce}
@@ -505,7 +544,8 @@ export default function App() {
           <div className="canvas-bottom">
             <span>
               <Hand size={13} />
-              Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Shift-drag to pan
+              Right-drag to orbit <b>·</b> Scroll to zoom <b>·</b> Middle-drag
+              to pan
             </span>
             <span className="axis-indicator">
               <i>X</i>

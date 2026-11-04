@@ -137,7 +137,19 @@ export function useEditor() {
     );
     track("selection_changed", { count: id ? 1 : 0 });
   }
-  function place(brick: Brick) {
+  function pickUp(id: string) {
+    const brick = project.bricks.find((item) => item.id === id);
+    if (!brick) return;
+    if (!selected.includes(id)) select(id);
+    else partRequest.current++;
+    setDraft(brick);
+    track("part_picked_up", { part_id: brick.partId });
+  }
+  function cancelPlacement() {
+    partRequest.current++;
+    setDraft(null);
+  }
+  function place(brick: Brick, repeat = true) {
     const moving = project.bricks.some((b) => b.id === brick.id);
     if (moving && selected.length > 1) {
       const anchor = project.bricks.find((b) => b.id === brick.id)!;
@@ -167,7 +179,7 @@ export function useEditor() {
         : [...project.bricks, brick],
     });
     setSelected([brick.id]);
-    setDraft(moving ? null : { ...brick, id: crypto.randomUUID() });
+    setDraft(moving || !repeat ? null : { ...brick, id: crypto.randomUUID() });
     track(moving ? "part_moved" : "part_added", { part_id: brick.partId });
   }
   function changeSelection(transform: (b: Brick) => Brick) {
@@ -316,15 +328,16 @@ export function useEditor() {
     else if (selected.length) changeSelection((b) => ({ ...b, color: hex }));
     track("color_selected", { color: hex });
   }
-  async function pickPart(partId: string) {
+  async function pickPart(partId: string, drop?: (brick: Brick) => void) {
     setBoxSelect(false);
     const request = ++partRequest.current;
+    let brick: Brick;
     if (getPart(partId).ldraw) {
       setCatalogLoading(true);
       try {
         const bounds = await measurePart(partId);
         if (partRequest.current !== request) return;
-        setDraft(catalogBrick(partId, color, step, bounds));
+        brick = catalogBrick(partId, color, step, bounds);
       } catch {
         if (partRequest.current === request)
           announce(
@@ -334,8 +347,12 @@ export function useEditor() {
       } finally {
         setCatalogLoading(false);
       }
-    } else setDraft(createBrick(partId, color, step));
-    setSelected([]);
+    } else brick = createBrick(partId, color, step);
+    if (drop) drop(brick);
+    else {
+      setDraft(brick);
+      setSelected([]);
+    }
     setMobilePanel(null);
     setTab("build");
     track("part_picked", { part_id: partId });
@@ -499,7 +516,8 @@ export function useEditor() {
       } else if (event.key.toLowerCase() === "r") rotate();
       else if (event.key.toLowerCase() === "m" && first) {
         setDraft({ ...first });
-      } else if (event.key.toLowerCase() === "f") viewport.current?.frame();
+      } else if (event.key.toLowerCase() === "f")
+        viewport.current?.panToCursor();
       else if (event.key === "?" || event.key.toLowerCase() === "h")
         setModal("help");
       else if (
@@ -597,6 +615,8 @@ export function useEditor() {
     boxSelect,
     setBoxSelect,
     selectBox,
+    pickUp,
+    cancelPlacement,
     libraryMode,
     setLibraryMode,
     catalogLoading,

@@ -41,6 +41,12 @@ During development, `npm run desktop:dev` starts Vite on port 5174 and opens Ele
 
 The garden pavilion example has 46 pieces and four build steps. Choose **New project → Blank canvas** to start your own model. The question-mark button explains controls. Select a brick and press **M** to pick it up, click to place it, or use the arrow keys and position fields for precision. Y is measured in plate heights; X and Z in studs.
 
+### Mouse controls
+
+Right-drag or Ctrl + left-drag to orbit. Middle-drag, Shift-drag, or Space-drag to pan; scroll to zoom. Right-click to pan to the cursor or reset the camera.
+
+Click to select, Ctrl/Cmd-click to toggle selection, or drag from empty space to draw a selection box. Drag an existing part to pick it up, then click to place it. Click a palette part to place copies, or drag it into the viewport to place it once. Right-click while holding a part to cancel.
+
 ## Files and privacy
 
 Projects use `.brickbuilder.json` (format version 1). Previous JSON project downloads still open, and the previous browser autosave is read automatically on the same origin. Autosaves are scoped to each browser origin and desktop installation; use project files to move between them. The current project saves automatically on this device; download a project file to back it up or move it between the web and desktop apps. Opening a project or starting another replaces this workspace. There is no cloud sync. Imported projects are limited to 16 MB and 2,000 parts and are validated before replacing your model.

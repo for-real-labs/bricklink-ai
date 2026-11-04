@@ -88,7 +88,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                     ["Arrow keys", "Move one stud"],
                     ["Page ↑ / ↓", "Raise / lower"],
                     ["F", "Fit model"],
-                    ["Shift + click", "Select multiple"],
+                    ["Ctrl / ⌘ + click", "Toggle selection"],
                     ["Delete", "Remove selection"],
                     ["⌘ / Ctrl + S", "Save project"],
                   ].map(([key, label]) => (
@@ -99,12 +99,14 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                   ))}
                 </div>
                 <p className="fine-print">
-                  Orbit: drag or right-drag. Pan: Shift-drag or middle-drag.
-                  Touch: one finger orbits; two fingers pan and zoom. Desktop
-                  recommended for detailed builds. Independent software, not
-                  affiliated with BrickLink or the LEGO Group. Imported geometry
-                  uses the LDraw.org Parts Library, © its contributing authors,
-                  under CC BY 4.0 / CC0.
+                  Orbit: right-drag or Ctrl + left-drag. Pan: middle-drag,
+                  Shift-drag, or Space-drag. Left-drag empty space to box
+                  select, or drag a part to pick it up. Right-click to cancel
+                  placement or open camera actions. Touch: one finger orbits;
+                  two fingers pan and zoom. Desktop recommended for detailed
+                  builds. Independent software, not affiliated with BrickLink or
+                  the LEGO Group. Imported geometry uses the LDraw.org Parts
+                  Library, © its contributing authors, under CC BY 4.0 / CC0.
                 </p>
                 <Button
                   label="Start building"

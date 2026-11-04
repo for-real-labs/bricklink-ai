@@ -5,7 +5,13 @@ import { track } from "../analytics";
 import { Button } from "./Button";
 import { PartPreview } from "./PartPreview";
 import type { Editor } from "../useEditor";
-export function PartsLibrary({ editor }: { editor: Editor }) {
+export function PartsLibrary({
+  editor,
+  onPartDrag,
+}: {
+  editor: Editor;
+  onPartDrag: (id: string | null) => void;
+}) {
   const {
     draft,
     color,
@@ -115,6 +121,16 @@ export function PartsLibrary({ editor }: { editor: Editor }) {
             title={`Place ${part.name}`}
             aria-label={`Place ${part.name}`}
             className={`part-card ${draft?.partId === part.id ? "chosen" : ""}`}
+            draggable
+            onDragStart={(event) => {
+              event.dataTransfer.setData(
+                "application/x-brickbuilder-part",
+                part.id,
+              );
+              event.dataTransfer.effectAllowed = "copy";
+              onPartDrag(part.id);
+            }}
+            onDragEnd={() => onPartDrag(null)}
             onClick={() => pickPart(part.id)}
           >
             <span className="part-art">

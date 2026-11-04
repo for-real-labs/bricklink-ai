@@ -1880,3 +1880,27 @@ p {
     margin-block: 7px;
   }
 }
+
+.viewport-context {
+  position: absolute;
+  z-index: 5;
+  width: min(168px, calc(100% - 8px));
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #28292d;
+  box-shadow: 0 6px 20px #0008;
+  cursor: default;
+}
+.viewport-context button {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  text-align: left;
+  border-radius: 4px;
+}
+.viewport-context button:hover,
+.viewport-context button:focus-visible {
+  background: #46474e;
+}
