@@ -51,7 +51,7 @@ function validateBuilderUrl(value) {
   const url = new URL(value);
   if (
     url.origin !== "https://brickbuilder.ai" ||
-    !["/", "/order"].includes(url.pathname) ||
+    !["/", "/order", "/dashboard"].includes(url.pathname) ||
     url.username ||
     url.password ||
     url.search ||

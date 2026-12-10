@@ -1,6 +1,6 @@
 {
   "name": "brickbuilder-studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "An independent 3D brick building workspace for web and desktop",
   "author": "For Real Labs",
@@ -26,11 +26,6 @@
     "directories": {
       "output": "release"
     },
-    "files": [
-      "dist/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
     "asar": true,
     "mac": {
       "category": "public.app-category.graphics-design",
@@ -38,8 +33,10 @@
         "dmg",
         "zip"
       ],
-      "identity": null,
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "sign": {
+        "identity": null
+      }
     },
     "win": {
       "target": [
@@ -61,7 +58,15 @@
           "brickbuilder-studio"
         ]
       }
-    ]
+    ],
+    "fileOptions": {
+      "files": [
+        "dist/**/*",
+        "electron/**/*",
+        "package.json"
+      ]
+    },
+    "publish": []
   },
   "dependencies": {
     "@zip.js/zip.js": "2.24.0",
@@ -85,7 +90,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "concurrently": "^10.0.6",
     "electron": "^45.0.0",
-    "electron-builder": "^26.18.0",
+    "electron-builder": "27.0.0-alpha.17",
     "jsdom": "^27.0.1",
     "prettier": "^3.9.10",
     "typescript": "^7.0.2",
@@ -95,5 +100,14 @@
   },
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
+  },
+  "overrides": {
+    "node-gyp": {
+      "tar": "^8.0.2"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/for-real-labs/bricklink-ai.git"
   }
 }
