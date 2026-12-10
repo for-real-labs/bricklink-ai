@@ -65,7 +65,8 @@
         "electron/**/*",
         "package.json"
       ]
-    }
+    },
+    "publish": []
   },
   "dependencies": {
     "@zip.js/zip.js": "2.24.0",
@@ -104,5 +105,9 @@
     "node-gyp": {
       "tar": "^8.0.2"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/for-real-labs/bricklink-ai.git"
   }
 }
