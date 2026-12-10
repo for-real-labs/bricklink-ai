@@ -304,7 +304,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                 {!window.brickbuilderStudioDesktop && (
                   <p className="fine-print">
                     <a
-                      href="https://github.com/for-real-labs/bricklink-ai/releases/tag/v0.3.0"
+                      href="https://github.com/for-real-labs/bricklink-ai/releases/tag/v0.3.1"
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => track("desktop_download_clicked")}
