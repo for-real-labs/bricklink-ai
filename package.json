@@ -26,11 +26,6 @@
     "directories": {
       "output": "release"
     },
-    "files": [
-      "dist/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
     "asar": true,
     "mac": {
       "category": "public.app-category.graphics-design",
@@ -38,8 +33,10 @@
         "dmg",
         "zip"
       ],
-      "identity": null,
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "sign": {
+        "identity": null
+      }
     },
     "win": {
       "target": [
@@ -61,7 +58,14 @@
           "brickbuilder-studio"
         ]
       }
-    ]
+    ],
+    "fileOptions": {
+      "files": [
+        "dist/**/*",
+        "electron/**/*",
+        "package.json"
+      ]
+    }
   },
   "dependencies": {
     "@zip.js/zip.js": "2.24.0",
