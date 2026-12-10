@@ -1,6 +1,6 @@
 import { ModelCheck } from "./ModelCheck";
 import { exportMpd } from "../domain/workflows";
-import { nativeStudioLink } from "../integrations/actions";
+import { nativeStudioLink, saveExportToProfile } from "../integrations/actions";
 import {
   Box,
   Download,
@@ -33,6 +33,19 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
     restore,
     exportImage,
   } = editor;
+  function saveProfileModel(content = exportMpd(project), extension = "mpd") {
+    if (!project.bricks.length) return;
+    const filename = `${safeName.slice(0, 110)}.${extension}`;
+    void saveExportToProfile(filename, content).catch((error: Error) => {
+      editor.announce(`Profile save failed. ${error.message}`);
+    });
+  }
+
+  function exportModel(content: string, extension: string) {
+    saveProfileModel(content, extension);
+    download(content, `${safeName}.${extension}`, "text/plain");
+  }
+
   return (
     <>
       {" "}
@@ -154,17 +167,13 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                 <span className="eyebrow">BRICKBUILDER STUDIO</span>
                 <h1>Export model</h1>
                 <p>
-                  Save your creation, capture the view, or get ready to build it
-                  in real life.
+                  Download your export. BrickBuilder opens in a new tab to save a
+                  model copy to My Generations.
                 </p>
                 <div className="export-options">
                   <button
                     onClick={() => {
-                      download(
-                        exportMpd(project),
-                        `${safeName}.mpd`,
-                        "text/plain",
-                      );
+                      exportModel(exportMpd(project), "mpd");
                       setModal(null);
                       track("exported", { format: "mpd" });
                     }}
@@ -180,6 +189,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                   </button>
                   <button
                     onClick={() => {
+                      saveProfileModel();
                       save();
                       setModal(null);
                       track("exported", { format: "json" });
@@ -196,6 +206,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                   </button>
                   <button
                     onClick={() => {
+                      saveProfileModel();
                       exportImage();
                       track("exported", { format: "png" });
                     }}
@@ -209,6 +220,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                   </button>
                   <button
                     onClick={() => {
+                      saveProfileModel();
                       download(
                         exportCsv(project),
                         `${safeName}-parts.csv`,
@@ -229,11 +241,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                   </button>
                   <button
                     onClick={() => {
-                      download(
-                        exportLDraw(project),
-                        `${safeName}.ldr`,
-                        "text/plain",
-                      );
+                      exportModel(exportLDraw(project), "ldr");
                       setModal(null);
                       track("exported", { format: "ldraw" });
                     }}
@@ -283,11 +291,7 @@ export function EditorDialogs({ editor }: { editor: Editor }) {
                   <Button
                     label="Download for BrickLink Studio"
                     onClick={() => {
-                      download(
-                        exportLDraw(project),
-                        `${safeName}.ldr`,
-                        "text/plain",
-                      );
+                      exportModel(exportLDraw(project), "ldr");
                       track("exported", {
                         format: "ldraw",
                         destination: "bricklink",

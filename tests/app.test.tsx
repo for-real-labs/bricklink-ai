@@ -329,3 +329,30 @@ it("keeps clipboard and category controls available in the mobile inspector", as
     JSON.parse(localStorage.getItem("brickbuilder-studio.project.v1")!).bricks,
   ).toHaveLength(1);
 });
+
+it("downloads an LDraw export and transfers exactly those placements to My Generations", async () => {
+  const project = emptyProject();
+  project.name = "House";
+  project.bricks.push(createBrick("3001", "#c85c42"));
+  localStorage.setItem("brickbuilder-studio.project.v1", JSON.stringify(project));
+  const openBrickBuilder = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("brickbuilderStudioDesktop", { openBrickBuilder, onMenu: vi.fn() });
+  const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:test"; static revokeObjectURL = () => {}; });
+  try {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Export project" }));
+    fireEvent.click(screen.getByRole("button", { name: /BrickLink Studio \/ LDraw/ }));
+    expect(download).toHaveBeenCalledOnce();
+    const link = new URL(openBrickBuilder.mock.calls[0][0]);
+    expect(link.origin + link.pathname).toBe("https://brickbuilder.ai/dashboard");
+    const { decodeTransfer } = await import("../src/integrations/transfer");
+    const { exportLDraw } = await import("../src/domain/model");
+    expect(decodeTransfer(link.hash.slice(7))).toEqual({
+      name: "House.ldr", content: exportLDraw(project),
+    });
+  } finally {
+    download.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
